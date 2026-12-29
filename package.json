@@ -1,0 +1,50 @@
+{
+  "name": "pulse-desk",
+  "version": "0.1.0",
+  "description": "A Windows mixing desk for pulsing sound: clicks, tone, noise and your own music, all rising and falling together 30 to 100 times a second.",
+  "private": true,
+  "type": "module",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "selftest": "electron . --selftest",
+    "test": "node --test \"test/**/*.test.js\"",
+    "reopencheck": "node scripts/reopen-check.js",
+    "sessioncheck": "node scripts/session-check.js",
+    "savecheck": "node scripts/save-check.js",
+    "dist": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "45.3.3",
+    "electron-builder": "26.18.0"
+  },
+  "author": "LucaPranay",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/LucaPranay/pulse-desk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LucaPranay/pulse-desk.git"
+  },
+  "bugs": "https://github.com/LucaPranay/pulse-desk/issues",
+  "build": {
+    "appId": "io.github.lucapranay.pulsedesk",
+    "productName": "Pulse Desk",
+    "publish": null,
+    "files": [
+      "src/**/*",
+      "package.json",
+      "LICENSE"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Pulse-Desk-Installer-${version}.${ext}"
+    }
+  }
+}

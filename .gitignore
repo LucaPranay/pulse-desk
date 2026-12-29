@@ -1,0 +1,8 @@
+node_modules/
+dist/
+
+# Working notes and check pictures, kept on the builder's computer only
+PLAN.md
+CLAUDE.md
+.claude/
+checks/

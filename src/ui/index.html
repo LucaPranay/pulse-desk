@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' pdmedia:">
+  <title>Pulse Desk</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="desk">
+    <header class="topbar" aria-label="Main controls">
+      <div class="play-box">
+        <button id="play" class="play" type="button">Play</button>
+        <span id="status" class="status" aria-live="polite">Stopped</span>
+        <span id="over" class="over" role="status" hidden>Too loud: past full level, distorting. Lower the volume.</span>
+        <p id="stopKeys" class="stop-keys"><span id="stopKeyText">Esc or Ctrl+Alt+End stops.</span> <button id="stopKeyChange" class="link-btn" type="button" title="Choose another key combination for stopping the sound from any program">Change</button></p>
+      </div>
+      <div id="rateSlot" class="rate-slot"></div>
+      <div id="masterSlot" class="master-slot"></div>
+      <div id="timerSlot" class="timer-slot"></div>
+      <div class="session-slot">
+        <div class="fades">
+          <div class="ctl ctl-number">
+            <div class="ctl-head"><label class="ctl-label" for="fadeIn">Soft start</label></div>
+            <div class="number-row"><input id="fadeIn" type="number" min="0" max="600" step="0.5" value="3"><span class="unit">seconds</span></div>
+            <p id="fadeInHelp" class="help"></p>
+          </div>
+          <div class="ctl ctl-number">
+            <div class="ctl-head"><label class="ctl-label" for="fadeOut">Soft end</label></div>
+            <div class="number-row"><input id="fadeOut" type="number" min="0" max="600" step="0.5" value="3"><span class="unit">seconds</span></div>
+            <p id="fadeOutHelp" class="help"></p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section class="where" aria-label="Reproducing">
+      <h2 class="where-title">Reproducing</h2>
+      <p id="where" class="where-line" aria-live="polite"></p>
+    </section>
+
+    <section id="strips" class="strips" aria-label="Layers"></section>
+
+    <aside class="side" aria-label="Wave picture, presets, mixes and files">
+      <section class="scope" aria-label="Wave picture">
+        <div class="scope-picture">
+          <canvas id="wave" class="wave"></canvas>
+          <p id="waveIdle" class="wave-idle">Press Play to see the sound.</p>
+          <p id="waveUnclear" class="wave-caption wave-unclear" role="status" hidden></p>
+          <p id="waveCaption" class="wave-caption">The sound being played, 2½ pulses; thin lines = pulse starts. Measured below; loud part = above half the peak.</p>
+        </div>
+        <dl class="measured" aria-label="Measured from the sound">
+          <div><dt>Pulse rate coming out</dt><dd id="mRate">-</dd></div>
+          <div><dt>One pulse lasts</dt><dd id="mPulse">-</dd></div>
+          <div><dt>Loud part</dt><dd id="mLoud">-</dd></div>
+        </dl>
+      </section>
+
+      <h2>Presets from the studies</h2>
+      <div id="presets" class="presets"></div>
+      <div class="mix-save">
+        <h2 class="mix-title">Your mixes</h2>
+        <input id="mixName" type="text" maxlength="60" placeholder="Name this mix" aria-label="Name of the mix">
+        <button id="mixSave" class="mix-btn mix-save-btn" type="button" disabled>Save</button>
+      </div>
+      <p id="mixMsg" class="help mix-msg" role="status">Saves the whole desk, music list too.</p>
+      <ul id="mixList" class="mix-list" aria-label="Your saved mixes"></ul>
+      <div class="side-row">
+        <button id="saveFile" class="side-btn" type="button" title="Save the sound of the desk as an audio file: WAV, FLAC, AAC or OGG">Save as audio file</button>
+        <button id="diaryBtn" class="side-btn" type="button">Diary</button>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="diary" class="diary diary-big" aria-labelledby="diaryTitle">
+    <h2 id="diaryTitle">Diary</h2>
+    <div class="diary-head">
+      <span id="diaryCount" class="music-list-count"></span>
+      <button id="diaryCsv" class="side-btn" type="button" title="Save every session as a spreadsheet file (CSV), for Excel or Google Sheets">Save as spreadsheet</button>
+    </div>
+    <p class="help diary-help">Each time the sound plays for 5 seconds or more, the session is written here, with the desk as it was at the start. Add a note on how it felt and a mark from 1 to 5. Point at the comparison line to see it in more detail.</p>
+    <p id="diaryMsg" class="help diary-msg" role="status"></p>
+    <ol id="diaryItems" class="diary-items" aria-label="Your sessions, newest first"></ol>
+    <div id="diaryNote"></div>
+    <form method="dialog" class="diary-foot"><button class="side-btn" type="submit">Close</button></form>
+  </dialog>
+
+  <dialog id="saveDlg" class="diary save-dlg" aria-labelledby="saveTitle">
+    <h2 id="saveTitle">Save as audio file</h2>
+    <p class="help save-intro">The sound of the desk as it is set now, made by the same sound engine you hear.</p>
+    <div id="saveKindSlot"></div>
+    <p id="saveKindHelp" class="help"></p>
+    <p id="saveNoFfmpeg" class="help bad" hidden></p>
+    <div class="save-len">
+      <span class="ctl-label">Length</span>
+      <input id="saveMin" type="number" min="0" max="600" step="1" aria-label="Minutes"><span class="unit">min</span>
+      <input id="saveSec" type="number" min="0" max="59.999" step="1" aria-label="Seconds"><span class="unit">s</span>
+      <span id="saveSize" class="help save-size"></span>
+    </div>
+    <p id="saveLenNote" class="help save-len-note"></p>
+    <label class="save-check"><input id="saveFades" type="checkbox"> <span id="saveFadesText">Soft start and end</span></label>
+    <label class="save-check"><input id="saveSeamless" type="checkbox"> <span>Seamless repeat</span></label>
+    <p id="saveSeamlessHelp" class="help save-sub"></p>
+    <p id="saveSeamlessWhy" class="help save-sub bad" hidden></p>
+    <div id="saveLoudSlot"></div>
+    <p class="help"><span id="saveLoudDesk"></span> <span id="saveLoudHelp"></span></p>
+    <progress id="saveProgress" class="save-progress" max="1" value="0" hidden></progress>
+    <p id="saveMsg" class="help diary-msg save-msg" role="status"></p>
+    <form method="dialog" class="diary-foot save-foot">
+      <button id="saveCancel" class="side-btn" type="button" hidden>Cancel</button>
+      <button id="saveGo" class="side-btn save-go" type="button">Save…</button>
+      <button id="saveClose" class="side-btn" type="submit">Close</button>
+    </form>
+  </dialog>
+
+  <dialog id="musicList" class="diary music-list" aria-labelledby="musicListTitle">
+    <h2 id="musicListTitle">Music files <span id="musicListCount" class="music-list-count"></span></h2>
+    <p class="help">Click a name to play from there. &#x2715; takes a file off the list; the file itself stays on the computer.</p>
+    <ol id="musicItems" class="music-items"></ol>
+    <form method="dialog" class="side-row">
+      <button id="musicClear" class="side-btn" type="button">Clear the list</button>
+      <button class="side-btn" type="submit">Close</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
