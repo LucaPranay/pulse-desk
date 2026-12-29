@@ -3,16 +3,18 @@
 // The on-screen checks run with `npm run selftest`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createCore } from '../src/core/core.js';
 import { analysePulse } from '../src/core/measure.js';
 import { whereYouAre } from '../src/ui/where.js';
 
 const root = new URL('..', import.meta.url);
 const studies = JSON.parse(readFileSync(new URL('src/ui/studies.json', root), 'utf8'));
-const plan = readFileSync(new URL('PLAN.md', root), 'utf8');
+// PLAN.md is a private working file: in a public copy of the code the comparison with it is skipped.
+const planFile = new URL('PLAN.md', root);
+const plan = existsSync(planFile) ? readFileSync(planFile, 'utf8') : null;
 
-test('every row of the PLAN.md study-marks table is in studies.json with the exact text', () => {
+test('every row of the PLAN.md study-marks table is in studies.json with the exact text', { skip: plan === null && 'PLAN.md is not in this copy' }, () => {
   const start = plan.indexOf('| Control | Mark at | Text shown at the mark | Sign |');
   // the table's own rows only (later tables in PLAN.md, such as stage 2's, are not part of it)
   const lines = plan.slice(start).split('\n').slice(2);
@@ -39,7 +41,7 @@ test('presets carry the values and sources of PLAN.md section 5', () => {
   assert.deepEqual(p.smooth.settings.tone, { on: true, pitch: 400, depth: 1, shape: 'smooth' });
   assert.deepEqual(p.noise.settings.noise, { on: true, color: 'pink', depth: 1, shape: 'smooth' });
   for (const x of studies.presets) { assert.equal(x.settings.rate, 40); assert.equal(x.settings.timerMin, 60); }
-  for (const x of studies.presets) assert.ok(plan.includes(x.source.replace(/\.$/, '')), `source of ${x.id}`);
+  if (plan !== null) for (const x of studies.presets) assert.ok(plan.includes(x.source.replace(/\.$/, '')), `source of ${x.id}`);
 });
 
 const base = {

@@ -97,6 +97,8 @@ npm install
 npm start
 ```
 
+The first start takes longer, because it downloads Electron, the component that opens the window.
+
 | Command | What it does |
 |---|---|
 | `npm test` | Makes sound with the sound engine and measures it (some tests need FFmpeg) |
